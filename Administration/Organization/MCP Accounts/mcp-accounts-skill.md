@@ -8,6 +8,12 @@ It holds one **Role** (what you may see and change), an **Enabled** switch, and 
 organization whose two-step code confirms each of your sessions. Every change you make is recorded in the audit
 trail under the MCP account's name, like a teammate's.
 
+The console shows when the MCP account last signed in and the network address that sign-in came from: the list's
+**Sign-in address** column (`—` while there is none) and the line under the record's title (**Last login {time} from
+{address}**; **Never used** before the first sign-in). The address is recorded from the next sign-in on. Only the owner
+and administrators see it, and never through MCP. A sign-in from an address the person does not recognise is a reason
+to **Rotate secret**.
+
 The person needs this page when:
 
 - you are being set up for the first time (they create your MCP account and give you its ID and secret);

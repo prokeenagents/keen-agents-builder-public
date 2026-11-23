@@ -7,6 +7,11 @@ them), exactly one **Role**, a status (**New** until they confirm, then **Active
 two-step sign-in (**MFA Off** / **MFA E-mail** / **MFA App**). Every person is invited by e-mail; there is exactly one
 **owner**, created once when the organization is activated.
 
+Each account also shows its **last sign-in and the network address it came from**: the list's **Sign-in address**
+column, the line under the record's title (**Last sign-in {time} from {address}**; **Never signed in** before the first
+one) and the read-only **Sign-in address** field in the details card. `—` means no address is known yet: the address
+is recorded from the person's next sign-in on. Only the owner and administrators see it (and the person, on My Account).
+
 The person needs this page when:
 
 - a colleague must get console access (invite them with a role);
@@ -79,6 +84,13 @@ link is valid **24 hours**. On it the invitee enters the e-mail, first name, las
 characters, `Password must be 12 to 128 characters!` otherwise) and confirms. Then the account is **Active** and can
 sign in. If the organization requires MFA, the first sign-in sets it up.
 
+The confirmation page and the set-password page (the Reset password mail) answer every failure with one sentence:
+**Confirmation failed. Check the email and use the latest mail link.** (**Password reset failed. …** on the second). A
+wrong e-mail, a used link and an expired link read the same. After **10** failed attempts for one e-mail, or **30**
+from one network address, within 15 minutes, both pages refuse every attempt (a valid link too) until those 15 minutes
+have passed. The page still shows its usual sentence. So when a person types the right e-mail into the newest link
+and still fails, tell them to wait 15 minutes, not to ask for another mail.
+
 ## Change
 
 The role change, Block / Unblock and Delete need the record lock — see
@@ -138,6 +150,7 @@ administrator can resend it)." An existing e-mail only gets its role updated.
 | Blocking / resetting MFA of your MCP account's owner | you go read-only at once | name another owner first on the MCP account |
 | Changing a person's role to a narrower one | their owned MCP accounts become read-only (`not-covered`) | widen the role or change the MCP account's owner |
 | Person without MFA tries to change anything | `MFA required!` | My Account › Security first |
+| Retrying the mail link again and again after a failure | after 10 failures in 15 min even the right link is refused | check the e-mail and use the newest mail; after a run of failures wait 15 minutes |
 
 ## Example
 

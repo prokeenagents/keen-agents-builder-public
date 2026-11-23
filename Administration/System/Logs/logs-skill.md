@@ -25,7 +25,9 @@ When the person needs Logs:
 
 What a line contains: one JSON record `{ timestamp, level, channel, message }`. An action line names who did it
 (e-mail / user id / role; an MCP account by its id, it has no e-mail) and the record it touched, by id and often by
-name. Examples of what writes an action line: sign-ins and sign-outs, creating / changing / deleting any record,
+name. Examples of what writes an action line: sign-ins (with the network address they came from: `Auth: <who> signed
+in from <address>`, an MCP account's line also says whether its owner confirmed the session) and sign-outs, creating /
+changing / deleting any record,
 reading a space's deployment token, revealing a Log Record's stream token, record locks, switching a log channel,
 the debugger switch and every debug attach, cache builds.
 

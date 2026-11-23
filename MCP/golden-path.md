@@ -4,6 +4,12 @@ The order to provision everything a new agent needs, with the tool for each step
 and what the person must do in the console when MCP cannot. Sign in first (`connect.md`). Every tool, its scope
 and its lock rule: `tools.md`.
 
+**Six steps ask the owner's code for their own call** (`connect.md` §9): 3 `create_certificate`, 4 `create_client`,
+5 the two contract assigns, 6 / 8 `create_api_key` and 11 `create_mcp_consumer`. Tell the person before you start
+that the setup needs the sign-in code plus six action codes. Take one call at a time: quote the action, ask for the
+code, then call again with `confirmation`. An e-mail owner gets up to 10 action mails per 15 minutes, apart from the
+sign-in code, so the six fit in one go.
+
 **Keep values as you go.** Ids are safe to repeat. Secrets marked **once** never come back: write them straight
 into the git-ignored file named in the step (never into chat, a draft, a commit or a log). A lost one is
 re-minted (rotate / reset), not read again.

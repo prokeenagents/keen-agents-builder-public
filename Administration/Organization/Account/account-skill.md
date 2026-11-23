@@ -6,8 +6,10 @@ My Account (route `/account`, opened from the header's account menu → **My acc
 **own** page. It has five cards:
 
 - **Profile** — first and last name (the only thing the person edits about themselves).
-- **Details** — e-mail, role, **Active** / **New**, **Blocked**, **Confirmed**, created date (read-only: "Email, role and
-  status are managed by the organization — contact an administrator to change them.").
+- **Details** — e-mail, role, **Active** / **New**, **Blocked**, **Confirmed**, the **Sign-in address** (the network
+  address of the person's last sign-in; `—` until the next one records it), created date (read-only: "Email, role and
+  status are managed by the organization — contact an administrator to change them."). An address the person does not
+  recognise means someone else signed in: **Send Reset Mail** and turn on two-step sign-in.
 - **Password** — **Send Reset Mail** (a password change always goes through the mail link).
 - **Security** — two-step sign-in: off, **E-mail code** or **Authenticator app**.
 - **MCP accounts that ask your code** — the MCP accounts this person owns (name, Enabled, last login, **Ready** /

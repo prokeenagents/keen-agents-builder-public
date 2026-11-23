@@ -10,7 +10,18 @@ reservation first (`lock_record`); `A` = no reservation needed, refused only whi
 `S` = refused while another user holds the parent space; `—` = no lock involved. **Destr.** = marked destructive
 (confirm with the person before calling). **Once** = the reply carries a secret that is never shown again.
 
+**The owner's code per call.** 26 tools ask the owner's code again for each call, on top of the sign-in code: every
+`delete_*` and `rotate_*`, `reset_space_deployment_token`, `set_api_key_enabled` / `set_mcp_consumer_enabled` with
+`enabled: false`, `set_api_key_site` with `stop` / `restart`, the five `assign_*` tools, and `create_api_key`,
+`create_client`, `create_certificate`, `create_mcp_consumer`. Each has an optional `confirmation` input: the first call
+answers "Step 2 of 2", and the second, with the code, runs it. See `connect.md` §9. Every successful result is framed
+as data (`connect.md` §10).
+
 Record ids are cuids. The agent **slug** (`agentId`, e.g. `offer-agent`) is not its record id.
+
+**Paging.** A `list_*` tool marked "paging" takes `page` (from 1), `items` (the page size, **at most 500**), `sort` and
+`filters`. `items` above 500 is refused `406 Invalid items!` (a refusal, not a cut to 500). Walk the pages until
+the reply's `meta.lastPage`.
 
 ## Session and record locks
 

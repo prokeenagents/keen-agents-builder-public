@@ -26,6 +26,10 @@ mail; its link opens **Confirm Account** (same fields as above).
 - The link lives **24 hours** and works once. A newer mail kills the older link.
 - Password: **12 to 128 characters** (refusal `Password must be 12 to 128 characters!`; the console: **Use 12 to 128 characters**).
 - Any failure on that page is one general line: **Confirmation failed. Check the email and use the latest mail link.**
+  A wrong e-mail, a used link and an expired link read the same.
+- After **10** failed attempts for one e-mail, or **30** from one network address, within 15 minutes, this page and the
+  Set New Password page refuse every attempt (a valid link too) until those 15 minutes have passed, with the same line.
+  Right e-mail + newest link + still failing = wait 15 minutes.
 - A lost or expired invitation: an owner / admin presses **Resend invitation** on the account (at most 3 per 24 hours;
   `Too many attempts!` after that).
 
@@ -35,6 +39,9 @@ mail; its link opens **Confirm Account** (same fields as above).
 - Every wrong answer looks the same: **Sign in failed. Check your credentials and try again.** (never says which part was wrong).
 - 5 failures for one e-mail in 15 minutes (or 10 from one network address) → **Too many attempts!** + "Try again in N
   minutes." The block runs out by itself (15 minutes); a correct password does not lift it.
+- Every successful sign-in records the network address it came from. An owner or an admin sees it on **Accounts**
+  (the **Sign-in address** column, the record's **Last sign-in {time} from {address}**); the person sees their own on
+  **My Account › Details**. The **Action** log gets one line per sign-in: `Auth: <who> signed in from <address>`.
 
 **Step 2 — Enter the code** (only for an account with a second factor):
 - E-mail method: "We sent a code to your e-mail. It expires in 5 minutes." **Send a new code** works after 60 s, at most 3
@@ -58,7 +65,8 @@ Two ways, both by mail; the link opens **Set New Password** (**Email**, **New Pa
 
 - The old password dies when the reset is SENT, not when the link is used. Every session of that account ends.
 - The link lives 24 hours; a newer reset kills the older link. Failure on the page: **Password reset failed. Check the email
-  and use the latest mail link.**
+  and use the latest mail link.** The same 15-minute pause as §2 applies after 10 failed attempts for one e-mail (30 from
+  one address).
 - Nobody resets the owner's password but the owner. An admin's password: only the owner (or that admin, for themselves).
 - An unconfirmed account cannot be reset: `Not confirmed yet — resend the invitation instead!`
 
