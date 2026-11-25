@@ -175,7 +175,7 @@ not in the file until then." and on the Summarizer "A Summarizer node needs a mo
 shown is not in the file until then." Save is then enabled without a change, so the model shown can be saved as it
 is. Save is never possible without a company and model.
 
-The list comes from the **model catalogue bundled inside the canvas** — 24 models, **identical to the platform's own
+The list comes from the **model catalogue bundled inside the canvas** — 45 models since 0.0.9, **identical to the platform's own
 model list**, in the same order (see `canvas-nodes.md`). It must be identical: a choice-type parameter is saved as
 the option's index, and the platform reads that index against its own list. The extension setting
 `flowBuilder.aiModels` does **not** reach the canvas: the bundled canvas never reads it. A node whose saved `modelId`

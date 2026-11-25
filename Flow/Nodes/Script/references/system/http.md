@@ -7,23 +7,24 @@ way out. The engine makes the request for the script, behind an address guard, a
 status and the response body.
 
 Use it to call a real external API (a shop, a CRM, a search API, a public JSON service), with a key from
-`system/secrets` or a token from `system/cookies`.
+`system/secrets` or a token from `system/cookies` — and to move a real FILE (a `.docx`, `.xlsx`, `.pdf`, an image):
+a body can be bytes both ways (`getBytes`, a `Uint8Array` body; see Files).
 
 Do not use it for:
 
 - a model call → an **LLM** node, never a model API from a script;
 - the platform's own services, the machine itself (loopback) or a private network → refused (see Limits);
-- binary downloads (images, PDFs, archives) → the body is always read as UTF-8 text, so binary bytes do not
-  survive; ask the API for JSON or a URL instead;
-- large responses → the body is capped at 10 MB, and parsed JSON costs 2–5× its size in the script's 30 MB.
+- a file over 10 MB in one call → each call moves at most 10 MB each way; send or read a bigger file in parts
+  (see Files);
+- large JSON → the body is capped at 10 MB, and parsed JSON costs 2–5× its size in the script's 30 MB.
 
 The node itself (wiring, the error edge, the 15-minute run limit) is in `../../script-skill.md`.
 
 ## Import
 
 ```js
-import Http from 'system/http';                                  // the frozen object: Http.get(…)
-import { get, getJson, post, postJson, request } from 'system/http'; // any of the five, by name
+import Http from 'system/http';                                            // the frozen object: Http.get(…)
+import { get, getJson, getBytes, post, postJson, request } from 'system/http'; // any of the six, by name
 ```
 
 `system/cookies` also exports `get`: when you import both by name, rename one
@@ -37,7 +38,7 @@ Every function is `async` and resolves to the same envelope:
 |---|---|---|
 | `ok` | boolean | `true` when `status` is 200–299 |
 | `status` | number | the status of the final response (after redirects) |
-| `body` | string or JSON value | text, or parsed JSON for `getJson` / `postJson` |
+| `body` | string, JSON value or `Uint8Array` | text; parsed JSON for `getJson` / `postJson`; the raw bytes for `getBytes` and `request({ responseType: 'bytes' })` |
 
 Response headers are **not** returned (no `Location`, `Set-Cookie`, rate-limit headers). A HEAD, 204 or 304
 answer has the body `""` (`null` for the JSON functions).
@@ -64,12 +65,25 @@ const res = await Http.getJson(`https://api.example.com/users/${id}`, { headers:
 if (res.ok && typeof res.body === 'object') dictionary.user = { name: res.body.name };
 ```
 
+### `getBytes(url, opts?)`
+
+- As `get`, but `body` is a `Uint8Array`: the answer's bytes exactly as sent (a file). Each call gets its own copy;
+  the next call does not change it.
+- At most 10 MB per call (`E_SAB_OVERFLOW` above it); a bigger file → read it in parts with a `range` header
+  (`bytes=0-10485759`, …) when the server supports it.
+
+```js
+const file = await Http.getBytes(downloadUrl, { headers: { authorization: `Bearer ${token}` } });
+if (!file.ok) throw new Error(`download ${file.status}`);
+// file.body: Uint8Array — upload it elsewhere, or read its bytes
+```
+
 ### `post(url, body, opts?)`
 
-- `body` — a string is sent as is; anything else is sent as `JSON.stringify(body)`; `undefined` sends no body
-  (`content-length: 0`).
-- The content type is `text/plain;charset=UTF-8` unless you set `content-type` in `opts.headers` — even when
-  the body is an object. For JSON use `postJson`.
+- `body` — a string is sent as is; bytes (a `Uint8Array`, any typed array, an `ArrayBuffer`) are sent exactly as
+  given; anything else is sent as `JSON.stringify(body)`; `undefined` sends no body (`content-length: 0`).
+- The content type is `text/plain;charset=UTF-8` for text and `application/octet-stream` for bytes unless you set
+  `content-type` in `opts.headers` — even when the body is an object. For JSON use `postJson`.
 - Returns `{ ok, status, body }`, `body` = text.
 
 ```js
@@ -88,15 +102,18 @@ const res = await Http.postJson('https://api.example.com/v1/tickets', { title, p
 if (!res.ok) throw new Error(`tickets API ${res.status}`);
 ```
 
-### `request({ url, method, headers, body })`
+### `request({ url, method, headers, body, responseType })`
 
 - `url` — string, required.
 - `method` — optional, default `GET`; upper-cased for you; only `GET`, `POST`, `PUT`, `PATCH`, `DELETE`,
   `HEAD`.
 - `headers` — optional object of string → string.
-- `body` — optional **string**. Ignored for `GET` and `HEAD`. `POST` / `PUT` / `PATCH` without a body send
-  `content-length: 0`. Any non-string body fails the call (see Errors).
-- Returns `{ ok, status, body }`, `body` = text (parse it yourself with `JSON.parse` in a `try`).
+- `body` — optional **string** (sent as UTF-8) or **bytes** (a `Uint8Array`, any typed array, an `ArrayBuffer`; sent
+  exactly as given — a `subarray` sends only its part). Ignored for `GET` and `HEAD`. `POST` / `PUT` / `PATCH`
+  without a body send `content-length: 0`. Any other body (an object, a number) fails the call (see Errors).
+- `responseType` — optional, `'text'` (the default) or `'bytes'`.
+- Returns `{ ok, status, body }`, `body` = text (parse it yourself with `JSON.parse` in a `try`), or a `Uint8Array`
+  for `responseType: 'bytes'`.
 
 ```js
 const res = await Http.request({ url: `${base}/items/${id}`, method: 'PATCH',
@@ -126,11 +143,13 @@ agent's Log Record gets `Script "<path>" failed: <message>`. In every message a 
 | a redirect to another origin that would keep the request's body (a 307 / 308 after a request with a body; a 301 / 302 after a PUT / PATCH / DELETE with a body) | `E_HTTP_REDIRECT: a redirect to another origin would re-send the request body` | catch | call the final URL directly (with its own key, if it needs one) |
 | a redirect `Location` that does not parse | `E_HTTP_URL: invalid redirect location "<location>"` | catch | call the final URL directly |
 | the whole call takes over 15 s | `TimeoutError: The operation was aborted due to timeout` | catch | ask for less, page the API; do not retry in a tight loop |
-| the decoded body is over 10 MB | `E_SAB_OVERFLOW: response exceeds 10485760 byte data budget` | catch | ask for fewer fields / a page; filter on the API side |
+| the answer's body is over 10 MB (text or bytes) | `E_SAB_OVERFLOW: response exceeds 10485760 byte data budget` | catch | ask for fewer fields / a page; a file → read it in parts (`range`) |
 | a second `system/http`, `system/agent` or `system/dictionary` read while one is running (`Promise.all`, a call not awaited) | `E_SAB_BUSY: one buffer op at a time — await each before the next` | catch (the read that collides throws) | `await` each call before the next |
 | connection refused / reset, TLS failure | the transport's own text, e.g. `connect ECONNREFUSED 1.2.3.4:443`, `socket hang up`, `certificate has expired` | catch | log it, answer the person, maybe retry once in a later run |
 | a header value with a line break or a bad header name | e.g. `TypeError: Invalid character in header content ["x-a"]`, `TypeError: Header name must be a valid HTTP token ["bad name"]` | catch | `String(v).trim()`; plain token names |
-| `request()` body not a string | `TypeError: The "string" argument must be of type string or an instance of Buffer or ArrayBuffer. Received …` | catch | `body: JSON.stringify(obj)` |
+| `request()` body neither text nor bytes (an object, a number) | `E_HTTP_BADREQ: body must be a string or bytes` | catch | `body: JSON.stringify(obj)` |
+| the request body over 10 MB (a string by its UTF-8 bytes) | `E_HTTP_BODY: request body of <n> bytes exceeds the 10485760 byte limit` | catch | send the file in parts (an upload session) |
+| `responseType` other than `'text'` / `'bytes'` | `E_HTTP_BADREQ: responseType must be "text" or "bytes"` | catch | `'text'` or `'bytes'` |
 | a compressed answer that does not decompress | the decompressor's text, e.g. `incorrect header check` | catch | report it; the API sent a broken body |
 | outbound HTTP switched off by the platform | `E_HTTP_DISABLED: system/http is not enabled on this engine` | catch | nothing in the script fixes it |
 | the run was already cancelled | `E_HTTP_CANCELLED` | the run is ending | nothing |
@@ -173,7 +192,9 @@ So a key read from `system/secrets` never leaves for a host you did not call. Th
 | response body | 10 MB = 10 485 760 bytes **after** decompression, the platform's setting | engine, while reading | `E_SAB_OVERFLOW` (that call only) |
 | response in script memory | the decoded text, and 2–5× its size once parsed, inside the script's 30 MB | sandbox | the node fails, not catchable |
 | request headers you set | the sum of name + value lengths ≤ 16 384 characters | engine | `E_HTTP_HEADERS` |
-| request body | no cap of its own; the script's 30 MB memory bounds it | sandbox | the node fails |
+| request body | 10 MB = 10 485 760 bytes (a string by its UTF-8 bytes), the platform's setting | engine, before sending | `E_HTTP_BODY` (that call only, nothing sent) |
+| file bytes the script holds at once (downloaded or built) | about 30 MB in all — e.g. three files of 10 MB | sandbox | the next one throws `RangeError: Array buffer allocation failed` — catchable |
+| the text a file is built from | 2 bytes per character, inside the script's 30 MB | sandbox | the node fails, not catchable |
 | calls at the same time | 1 per node (shared with `system/agent` and `system/dictionary` reads) | sandbox | `E_SAB_BUSY` |
 | calls per node | no count; the run's 15-minute limit applies | engine | see `../../script-skill.md` |
 | methods | `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD` | engine | `E_HTTP_METHOD` |
@@ -196,11 +217,47 @@ Headers the engine handles:
 - dropped silently: a header whose value is not a string (`{ 'x-page': 2 }` sends nothing — write `'2'`);
 - added unless you set the same name: `accept: */*`, `accept-language: *`, `sec-fetch-mode: cors`,
   `user-agent: node`, `accept-encoding: gzip, deflate`;
-- `content-length` is always computed; `content-type: text/plain;charset=UTF-8` when there is a body and no
-  `content-type`;
+- `content-length` is always computed; when there is a body and no `content-type`: `text/plain;charset=UTF-8` for
+  text, `application/octet-stream` for bytes;
 - `gzip` / `x-gzip`, `deflate` and `br` answers are decoded for you; an unknown encoding is passed through raw.
 
-The body is always decoded as UTF-8, whatever `charset` the answer names.
+The text functions decode the body as UTF-8, whatever `charset` the answer names; `getBytes` and
+`responseType: 'bytes'` hand over the bytes untouched.
+
+## Files
+
+A file moves as bytes: `getBytes` (or `request({ responseType: 'bytes' })`) reads one, a `Uint8Array` body sends one.
+Set the real `content-type` when you upload (the default is `application/octet-stream`).
+
+```js
+// copy a file the person picked into a SharePoint / OneDrive folder (Microsoft Graph)
+const file = await Http.getBytes(sourceUrl);
+if (!file.ok) throw new Error(`download ${file.status}`);
+const put = await Http.request({
+    url: `https://graph.microsoft.com/v1.0/me/drive/root:/Reports/${encodeURIComponent(name)}:/content`,
+    method: 'PUT',
+    body: file.body,
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/pdf' }
+});
+if (!put.ok) throw new Error(`upload ${put.status}`);
+```
+
+- **Size:** one call moves at most 10 MB each way. A bigger file goes in parts: read with `range` headers, send
+  through the service's upload session (Microsoft Graph: `createUploadSession`, then `PUT` each part with a
+  `content-range` header; parts in multiples of 320 KiB — 10 MB is exactly 32 × 320 KiB). Only the current part is in
+  memory.
+- **Memory:** every file the script holds counts in its memory, with the 10 MB answer buffer: measured, a script holds
+  three files of ~10 MB at once (~30 MB of bytes) and the fourth throws `RangeError: Array buffer allocation failed` —
+  catchable, the run goes on. A file built in the script: 20 MB of bytes are made, 40 MB are refused the same way. So
+  keep only the part you are moving (`part = null` before the next one), never every part in an array.
+- **Time:** each call has 15 s, the whole run 15 minutes. A transfer that does not finish in 15 s throws
+  `TimeoutError` (catch it; the next call works) — make the parts smaller rather than retrying the same one.
+- **Building a file in the script** (a `.docx` / `.xlsx` is a zip of XML parts): there is no library and no
+  `TextEncoder` — turn text into UTF-8 bytes yourself (`unescape(encodeURIComponent(text))`, then each character's
+  code), and write the zip yourself (stored entries, no compression, and a CRC-32 per entry — Word and Excel open it).
+  Keep the whole thing well under the script's 30 MB: the text costs 2 bytes per character before it becomes bytes.
+- **Reading a file's contents** (unzipping a `.docx`, parsing a PDF) means decompressing in pure JavaScript — prefer
+  an API that answers text (Google Drive `files.export` as `text/plain`, a provider's text endpoint).
 
 ## Mistakes that break it
 
@@ -212,7 +269,7 @@ The body is always decoded as UTF-8, whatever `charset` the answer names.
 | a call not awaited, then a `system/agent` read | the read throws `E_SAB_BUSY` | `await` every call |
 | `fetch(url)` | keen-validate error; at run time `fetch` is not defined → error edge | `Http.get(url)` |
 | `Http.post(url, { a: 1 })` to a JSON API | sent as `text/plain;charset=UTF-8`; the API may refuse it (415 / 400) | `Http.postJson(url, { a: 1 })` |
-| `request({ …, body: { a: 1 } })` | throws `TypeError: The "string" argument must be …` | `body: JSON.stringify({ a: 1 })` |
+| `request({ …, body: { a: 1 } })` | throws `E_HTTP_BADREQ: body must be a string or bytes` | `body: JSON.stringify({ a: 1 })` |
 | `request({ method: 'OPTIONS' })` | `E_HTTP_METHOD` | one of the six methods |
 | `headers: { 'x-limit': 50 }` | the header is silently not sent | `'x-limit': '50'` |
 | `Http.get('/api/orders')` or a host from a setting without `https://` | `E_HTTP_URL: invalid url` | an absolute URL |
@@ -221,7 +278,9 @@ The body is always decoded as UTF-8, whatever `charset` the answer names.
 | `${base}/search?q=${text}` with raw user text | a broken or different URL | `encodeURIComponent(text)` |
 | relying on a redirect to another host to keep your key | the next host gets none of your headers — the call fails there with 401 / 403 | call the final URL directly with the key it needs |
 | reading `res.headers` | `undefined` — headers are not returned | ask the API to put what you need in the body |
-| downloading an image / PDF | garbled text | let the API return a URL or JSON |
+| `Http.get` on an image / PDF / docx | garbled text (bytes that are not UTF-8 become `�`) | `Http.getBytes(url)` |
+| `Http.post(url, bytes.buffer)` of a `subarray` | the whole underlying buffer is sent | pass the `subarray` itself (a view sends only its part) |
+| uploading bytes without a `content-type` | the service stores `application/octet-stream` | set the file's real type |
 | `dictionary.data = res.body` with a huge answer | memory, the 1.5 MB dictionary cap, `••••` if it holds a secret | keep only the fields the next node needs |
 | a string `body` on a `GET` | silently not sent | put the data in the query string, or use `POST` |
 

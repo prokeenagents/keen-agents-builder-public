@@ -19,8 +19,8 @@ git-ignored file across the whole project: [ProjectSetup/values.md](../ProjectSe
   image uses Node 24.
 - `npm install` once in the folder. It installs the pre-process too — the package `@keenagents/keen-site`, whose bin
   `keen-site` the scripts run (`"start": "keen-site"`, `"dev:managed": "KEEN_SITE_CHILD=dev keen-site --dotenv .env.local"`;
-  [pre-process.md](pre-process.md) §0). The reference site today still carries its own copy in `keen-site/` and runs
-  `node keen-site/index.mjs` until it switches — the same behaviour.
+  [pre-process.md](pre-process.md) §0). An older download whose scripts call `node keen-site/index.mjs` carries its own
+  copy of the same code in `keen-site/` — download the site again to get the package.
 
 ## 2. The environment — `.env.local`
 

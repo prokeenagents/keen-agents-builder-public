@@ -126,6 +126,28 @@ consequences for a tool that changes something in the partner's system:
 - **One action, one call, last.** If the person closes the tab, the run stops at the current node. A change made in
   several steps can stay half done, so let one API call do the whole action, as the last step of the tool.
 
+## A tool's answer does not reach the next message
+
+Within one message of the person the model sees the whole tool loop: its call, the tool's answer, its next call. On the
+**next** message it does not: an earlier message's tool calls and tool answers are left out of the prompt. The model
+then sees only the person's messages and its own final answers (plus text answers of LLM nodes saved under the
+agent's ID). The three run stores do not help either: the session, the channels and the dictionaries are wiped at the
+root flow's End (`../../AgentArchitecture/references/communication.md`, "What survives a turn").
+
+So anything a later message needs must be in the final answer, or outside the run. The usual trap: the agent shows
+the person a draft (in its answer — so it sees that text again) but the tool's id for it was only in the tool's answer
+— on "yes" the model has the content and no id, the doing tool refuses, and the agent prepares the draft again. This decides how to build a tool
+that **asks before it acts** (create a file, send a mail, place an order):
+
+| Where the pending action lives | When "yes" arrives | Use it when |
+|---|---|---|
+| **in the final answer** — the tool returns the draft, the agent shows it and asks | the model calls the doing tool again with the content from its own answer | the content is short and the person must read it anyway; the model may re-type it, so do not promise the exact bytes |
+| **in the partner's / provider's own store** — the tool saves a draft there (a draft order, a draft mail, a file in the app's own folder) | the doing tool finds the person's newest draft by itself (`{ "confirm": true }`) — the model copies nothing | the content is long or must be exact; give drafts an expiry and let the doing tool delete what it used |
+| ~~the session, a channel, the dictionary, an id in the tool's answer~~ | gone — the run ended | never |
+
+The doing tool must still decide on its own that the person said yes in THIS message (the "Tools that change
+something" rules above); a stored draft only removes the need for the model to remember it.
+
 ## Tool chaining — three patterns
 
 | Pattern | How | Use when |

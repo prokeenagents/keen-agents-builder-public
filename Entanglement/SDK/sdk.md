@@ -15,8 +15,8 @@ package — minified JavaScript, types, README; the source repository is private
 cancel, the first prompt honouring `retryAfterMs`, no `unauthorized` status. **The reference site's own copy, before it switches to the package, still behaves the old
 way** (see [errors.md](errors.md)).
 
-The base site (`../site/`) uses the package; its old copy of the SDK and that copy's `HOW_TO_USE.md` are gone. A site
-that still carries the old copy: see [using.md](using.md) § *Old statements* for where that how-to is out of date.
+The reference site (the console's **Download Site**) uses the package; its old copy of the SDK and that copy's
+`HOW_TO_USE.md` are gone. A site that still carries the old copy: see [using.md](using.md) § *Old statements* for where that how-to is out of date.
 
 ## The whole process, end to end
 

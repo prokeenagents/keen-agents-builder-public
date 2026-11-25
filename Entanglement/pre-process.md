@@ -7,10 +7,10 @@ WebSocket to Keen**, over which Keen starts, stops and restarts the site — on 
 and hands Next the values it needs. Plain Node ESM, no runtime dependencies, Node ≥ 22.9. It connects **out** to
 Keen, so it needs no inbound route of its own.
 
-> **The reference site today still carries its own copy** in `keen-site/` (`node keen-site/index.mjs`, the same code
-> and behaviour) until it switches to the package. A downloaded site whose `package.json` scripts call
-> `node keen-site/index.mjs` is on that copy; everything below holds for both, except §0 (the bin, its option, where
-> it looks for files) and the file names.
+> **The reference site runs the package**: `"start": "keen-site"`, `"dev:managed": "KEEN_SITE_CHILD=dev keen-site --dotenv
+> .env.local"`. An older download whose `package.json` scripts call `node keen-site/index.mjs` carries its own copy of
+> the same code in `keen-site/`; everything below holds for it too, except §0 (the bin, its option, where it looks for
+> files) and the file names — download the site again to move to the package.
 
 ## 0. Installing it and the command
 

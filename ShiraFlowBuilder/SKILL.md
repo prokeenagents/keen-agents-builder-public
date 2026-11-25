@@ -1,11 +1,11 @@
 ---
 name: shira-flow-builder
-description: Keen 15.3 — Shira Flow Builder 0.0.7, the VS Code extension a person uses to draw a Keen agent's flows, deploy the project and debug it — installing the .vsix, Create Project / Connect / Upload Project and auto-sync, `.vscode/keen.json` field by field, the sidebar panel, the Breakpoints view, the commands and settings, the extension's checks in the Problems panel, the `.flow` canvas (palette, handles, what may connect to what, every node's form and the .flow property each field sets, what the canvas reads and writes, what a hand-written .flow needs to open cleanly), and the Flow Debugger and Script Debugger with their sign-in and two-step code. Use this skill whenever the person works in VS Code with Shira, opens or edits a .flow on the canvas, presses Connect or Upload, sets a breakpoint, starts a debugger, sees a Shira message or a Problems-panel line, or asks "how do I draw / connect / debug / deploy in VS Code" — and before you rewrite a .flow file the person may have open.
+description: Keen 15.3 — Shira Flow Builder 0.0.9, the VS Code extension a person uses to draw a Keen agent's flows, deploy the project and debug it — installing the .vsix, Create Project / Connect / Upload Project and auto-sync, `.vscode/keen.json` field by field, the sidebar panel, the Breakpoints view, the commands and settings, the extension's checks in the Problems panel, the `.flow` canvas (palette, handles, what may connect to what, every node's form and the .flow property each field sets, what the canvas reads and writes, what a hand-written .flow needs to open cleanly), and the Flow Debugger and Script Debugger with their sign-in and two-step code. Use this skill whenever the person works in VS Code with Shira, opens or edits a .flow on the canvas, presses Connect or Upload, sets a breakpoint, starts a debugger, sees a Shira message or a Problems-panel line, or asks "how do I draw / connect / debug / deploy in VS Code" — and before you rewrite a .flow file the person may have open.
 ---
 
 # Shira Flow Builder
 
-> **Keen 15.3 · Shira Flow Builder 0.0.7.** This skill describes the extension's version 0.0.7 (the latest; the console
+> **Keen 15.3 · Shira Flow Builder 0.0.9.** This skill describes the extension's version 0.0.9 (the latest; the console
 > offers it) on Keen 15.3. A later version gets an additions-only skill; read this one first.
 
 Shira Flow Builder is the person's side of building an agent: the canvas they draw flows on, the panel that deploys
@@ -56,7 +56,7 @@ the area before you act or advise.
 2. **On its first change the canvas keeps only `nodes` and `edges`** at the top, and only `id`, `type`, `position`,
    `data` (and `dragHandle`) on a node. Everything inside `data` survives.
 3. **`flowBuilder.aiModels` does not reach the canvas.** It feeds only the panel's **Models** chip; the LLM and
-   Summarizer menus use the canvas's built-in list, which is the platform's own 24 models (`canvas-nodes.md`). A fresh
+   Summarizer menus use the canvas's built-in list, which is the platform's own 45 models since 0.0.9 (`canvas-nodes.md`). A fresh
    LLM or Summarizer has no `settings.llm` until a person saves a model; its menu says "No model saved yet".
 4. **Breakpoints are kept by node id**, per flow name, in the workspace — not in the file. A node you give a new id
    loses its breakpoint.

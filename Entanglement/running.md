@@ -9,9 +9,9 @@
 | `npm run dev` | Next alone, `.env.local` | **no** — no Start / Stop, no Secrets from Keen, not on the Application card |
 | `npm run start:next` | Next alone (`next start`) | no |
 
-The pre-process is the package `@keenagents/keen-site` (its bin `keen-site`, [pre-process.md](pre-process.md) §0). The
-reference site today still carries its own copy until it switches: there the scripts read
-`KEEN_SITE_CHILD=dev node --env-file-if-exists=.env.local keen-site/index.mjs` and `node keen-site/index.mjs` — the same
+The pre-process is the package `@keenagents/keen-site` (its bin `keen-site`, [pre-process.md](pre-process.md) §0); the
+reference site's scripts run it. An older download carries its own copy instead — its scripts read
+`KEEN_SITE_CHILD=dev node --env-file-if-exists=.env.local keen-site/index.mjs` and `node keen-site/index.mjs`, the same
 behaviour. `keen-site` runs from the site's folder (npm scripts do), which is where it looks for `next`, `server.js`,
 `package.json` and the site's own pages.
 

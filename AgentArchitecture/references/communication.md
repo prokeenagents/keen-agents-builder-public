@@ -80,8 +80,10 @@ three stores of the run. Pick the one that fits the job; most architectures use 
 All three stores live for ONE run — one message of the person. What carries on to the next message:
 
 - **The conversation** (chat history of the LLM nodes with Interact with DB on) — the agent's memory: what the
-  person said, what tools and sub-agents returned. A Summarizer compresses it. Only LLM nodes read it — a Script
-  cannot.
+  person said, the agent's final answers, and the text answers of LLM nodes saved under the agent's ID (a sub-agent
+  inside a Flow Tool, a Run Flow). **Not** what a tool returned: an earlier message's tool calls and tool results are
+  left out of the next message's prompt (`../../Flow/Tools/SKILL.md`, "A tool's answer does not reach the next
+  message"). A Summarizer compresses it. Only LLM nodes read it — a Script cannot.
 - **The partner's own system** — carts, orders, bookings, accounts live behind the partner's API; tools read and
   change them there, and the API does the computing. The agent keeps no ids: the user's token gives the API the
   user's own session, so the agent simply asks again ("what is in the cart") whenever it needs the current state.

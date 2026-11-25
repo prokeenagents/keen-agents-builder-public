@@ -1,6 +1,6 @@
 # The canvas — node by node
 
-> **Keen 15.3 · Shira Flow Builder 0.0.7.**
+> **Keen 15.3 · Shira Flow Builder 0.0.9.**
 
 For every node the canvas offers: where it is on the palette, its handles and what they may connect to, every form
 field and the exact `.flow` property it sets, and what the canvas does that the engine does not care about. How the
@@ -91,7 +91,7 @@ Node file: `../Flow/Nodes/StartFlow/start-flow-skill.md`
 
 | Field | Control | Default | Check | Writes |
 |---|---|---|---|---|
-| Company | menu: google, openai, anthropic | `settings.llm`, else the catalogue's first model (google `gemini-2.0-flash-001`) | a company and model are needed to Save | `data.settings.llm.company`; choosing it selects that company's first model |
+| Company | menu: google, openai, anthropic | `settings.llm`, else the catalogue's first model (google `gemini-2.5-flash`) | a company and model are needed to Save | `data.settings.llm.company`; choosing it selects that company's first model |
 | Model | menu of the company's models | as above | — | `data.settings.llm.model` (the name) and `data.settings.llm.modelId` (the catalogue id) |
 | one slider per parameter the model declares | Temperature, Top p, Max Tokens: number sliders (step 0.1 when the maximum is ≤ 2, else 1); Effort, Reasoning Effort, Thinking Level: stepped sliders over the option names | the model's defaults | within the model's min / max | `data.settings.llm.parameters.<name>` — numbers as numbers (2 decimals), a choice as its **index** in the option list |
 | Sampling Parameter (select one) | radio, only on models whose Temperature and Top p exclude each other | the first of the pair | — | only the chosen one is saved; the other key is removed |
@@ -127,13 +127,16 @@ saved in General Settings stays.
   Save.
 
 **The bundled model catalogue** (the menus of both LLM and Summarizer; `flowBuilder.aiModels` does not change it). It
-holds **24 models, identical to the platform's own model list in content and order** — it must be, because a
+holds **45 models, identical to the platform's own model list in content and order** — it must be, because a
 choice-type parameter is saved as an option index that the platform reads against its own list. New in 0.0.7:
-`gpt-5.5` and `claude-opus-4-7`.
+`gpt-5.5` and `claude-opus-4-7`. New in 0.0.8: the five Claude 5.x and the four GPT-6 models (the last nine rows), and
+`claude-opus-4-7` lost its Temperature / Top p sliders (the model refuses them). New in 0.0.9: thirteen Google models
+(the last five rows), each with only the Thinking Level values its model accepts, and `gemini-2.0-flash-001` is gone
+(Google retired it) — a node that still names it shows no model selected until the person picks one.
 
 | Company | Model (`modelId`) | Parameters the canvas shows and saves |
 |---|---|---|
-| google | `gemini-2.0-flash-001` (4912), `gemini-2.5-flash` (4913), `gemini-2.5-pro` (4914), `gemini-flash-latest` (4918) | temperature 0–2 (0.8), top_p 0–1 (0.8), maxTokens ≤ 65536 (65536) |
+| google | `gemini-2.5-flash` (4913), `gemini-2.5-pro` (4914), `gemini-flash-latest` (4918) | temperature 0–2 (0.8), top_p 0–1 (0.8), maxTokens ≤ 65536 (65536) |
 | google | `gemini-3-flash-preview` (4931) | as above (temperature default 1) + thinkingLevel MINIMAL / LOW / HIGH (default index 1) |
 | google | `gemini-3.1-pro-preview` (4932) | as above + thinkingLevel LOW / MEDIUM / HIGH (default index 1) |
 | google | `gemini-3.1-flash-lite-preview` (4940) | as above + thinkingLevel MINIMAL / LOW / MEDIUM / HIGH (default index 1) |
@@ -143,14 +146,28 @@ choice-type parameter is saved as an option index that the platform reads agains
 | openai | `gpt-5.5` (1), `gpt-5.4-mini` (4935), `gpt-5.4-nano` (4936) | temperature fixed 1 (slider disabled), maxTokens ≤ 128000 (128000), reasoningEffort none … xhigh (default index 0) |
 | anthropic | `claude-opus-4-5-20251101` (4926), `claude-opus-4-5` (4927) | temperature (1) **or** top_p (select one), maxTokens ≤ 64000 (8192), effort low / medium / high (default index 1) |
 | anthropic | `claude-sonnet-4-5-20250929` (4928), `claude-sonnet-4-5` (4929), `claude-haiku-4-5-20251001` (4939) | temperature (1 on the two Sonnets, 0.8 on Haiku) **or** top_p, maxTokens ≤ 64000 (8192) |
-| anthropic | `claude-opus-4-6` (4937), `claude-opus-4-7` (2) | temperature (0.8) **or** top_p, maxTokens ≤ 128000 (8192), effort low / medium / high / max (default index 2) |
+| anthropic | `claude-opus-4-6` (4937) | temperature (0.8) **or** top_p, maxTokens ≤ 128000 (8192), effort low / medium / high / max (default index 2) |
+| anthropic | `claude-opus-4-7` (2) | maxTokens ≤ 128000 (8192), effort low / medium / high / max (default index 2) |
 | anthropic | `claude-sonnet-4-6` (4938) | temperature (0.8) **or** top_p, maxTokens ≤ 64000 (8192), effort low / medium / high (default index 2) |
+| anthropic | `claude-opus-5-5` (4941), `claude-haiku-5-5` (4945) | maxTokens ≤ 128000 (32000), effort low / medium / high / xhigh / max (default medium) |
+| anthropic | `claude-fable-5-1` (4942), `claude-fable-5-2` (4943), `claude-sonnet-5-5` (4944) | maxTokens ≤ 128000 (32000), effort low / medium / high / xhigh / max (default high) |
+| openai | `gpt-6.2-astra` (4946), `gpt-6.2-sol` (4947) | maxTokens ≤ 128000 (32000), reasoningEffort low / medium / high / xhigh (default medium) |
+| openai | `gpt-6.1-terra` (4948), `gpt-6-luna` (4949) | maxTokens ≤ 128000 (32000), reasoningEffort none / low / medium / high / xhigh (default medium) |
+| google | `gemini-4-hydrogen` (4950), `gemini-4-neon` (4951), `gemini-pro-latest` (4959) | temperature 0–2 (1), top_p 0–1 (0.8), maxTokens ≤ 65536 (65536), thinkingLevel LOW / MEDIUM / HIGH (default MEDIUM) |
+| google | `gemini-4-argon` (4952) | temperature 0–2 (1), top_p 0–1 (0.8), maxTokens ≤ 32768 (32768), thinkingLevel LOW / MEDIUM / HIGH (default MEDIUM) |
+| google | `gemini-3.8-flash` (4953), `gemini-3.7-flash` (4954) | temperature 0–2 (1), top_p 0–1 (0.8), maxTokens ≤ 65536 (65536), thinkingLevel LOW / MEDIUM / HIGH (default LOW) |
+| google | `gemini-3.6-flash` (4955), `gemini-3.5-flash` (4956), `gemini-3.5-flash-lite` (4957), `gemini-3.1-flash-lite` (4958), `gemini-flash-lite-latest` (4960) | temperature 0–2 (1), top_p 0–1 (0.8), maxTokens ≤ 65536 (65536), thinkingLevel MINIMAL / LOW / MEDIUM / HIGH (default LOW) |
+| google | `gemma-4-31b-it` (4961), `gemma-4-26b-a4b-it` (4962) | temperature 0–2 (1), top_p 0–1 (0.8), maxTokens ≤ 32768 (32768), thinkingLevel MINIMAL / HIGH (default HIGH) |
 
-The catalogue's order (it decides which model a fresh menu shows first): gemini-2.0-flash-001, gemini-2.5-flash,
+The catalogue's order (it decides which model a fresh menu shows first): gemini-2.5-flash,
 gemini-2.5-pro, gemini-3-flash-preview, gemini-flash-latest, gpt-4.1-2025-04-14, gpt-4o, gpt-4o-mini, o1, o4-mini,
 gemini-3.1-pro-preview, gemini-3.1-flash-lite-preview, gpt-5.5, gpt-5.4, gpt-5.4-mini, gpt-5.4-nano,
 claude-opus-4-5-20251101, claude-opus-4-5, claude-sonnet-4-5-20250929, claude-sonnet-4-5, claude-opus-4-6,
-claude-opus-4-7, claude-sonnet-4-6, claude-haiku-4-5-20251001.
+claude-opus-4-7, claude-sonnet-4-6, claude-haiku-4-5-20251001, claude-opus-5-5, claude-fable-5-1, claude-fable-5-2,
+claude-sonnet-5-5, claude-haiku-5-5, gpt-6.2-astra, gpt-6.2-sol, gpt-6.1-terra, gpt-6-luna, gemini-4-hydrogen,
+gemini-4-neon, gemini-4-argon, gemini-3.8-flash, gemini-3.7-flash, gemini-3.6-flash, gemini-3.5-flash,
+gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-pro-latest, gemini-flash-lite-latest, gemma-4-31b-it,
+gemma-4-26b-a4b-it.
 
 Which models the engine actually runs, and how it reads each knob: `../Flow/Nodes/LLM/llm-skill.md`.
 

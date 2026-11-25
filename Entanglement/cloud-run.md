@@ -26,9 +26,10 @@ Marks: **[code]** = verified in the site's code / Keen's code; **[guidance]** = 
   Not `npx keen-site`: the runner has no `node_modules/.bin`, so `npx` would fetch a package **named** `keen-site` from
   the registry at every cold start — not the code that was built — and it would stand between Cloud Run's SIGTERM and
   the pre-process. Install the package from the registry or a `.tgz` (a `file:` link to a folder leaves a symlink the
-  `COPY` carries broken). The reference site today still carries its own copy: `COPY … /app/keen-site ./keen-site`
-  and `CMD ["node", "keen-site/index.mjs"]` (its tests stay out through `.dockerignore`) — the same behaviour until it
-  switches.
+  `COPY` carries broken). The reference site's Dockerfile does exactly this: it copies
+  `node_modules/@keenagents/keen-site` from the build stage beside the standalone output and runs
+  `CMD ["node", "node_modules/@keenagents/keen-site/bin/keen-site.mjs"]` (the site has no pages of its own, so the
+  package's pages are served).
 - **No secrets in the image.** `.dockerignore` / `.gcloudignore` exclude every `.env*` (`next build` would copy `.env`
   into the standalone output). The build needs no Keen config (the app layout is dynamic, nothing reads Keen at build).
 - In production the Next server **exits** when its Keen config is missing, so the platform refuses that revision

@@ -1,6 +1,6 @@
 # The Shira panel, the Breakpoints view, the commands and the settings
 
-> **Keen 15.3 · Shira Flow Builder 0.0.7.**
+> **Keen 15.3 · Shira Flow Builder 0.0.9.**
 
 ## 1. The Shira Flow Builder view
 
@@ -86,7 +86,7 @@ The three Remove commands do nothing when run from the Palette (they need the it
 | `flowBuilder.aiModels` | a **string** (multi-line in the Settings UI) **or an array**, default `""` | Optional. Only **counted** on the panel's **Models** chip. Read as: a real array → its entries; a string holding a JSON array (e.g. a `models.json` paste) → its entries; any other text → a comma-separated list of model names (blank parts dropped); empty → `none`. Broken JSON, a JSON value that is not an array, or another type → `invalid JSON`. It never throws. |
 
 **Fact to keep straight about `aiModels`:** it does **not** change the canvas. The LLM node's and the Summarizer's model
-menus are the platform engine's own model list (24 models — `canvas-nodes.md`): the canvas saves a model's knobs by
+menus are the platform engine's own model list (45 models — `canvas-nodes.md`): the canvas saves a model's knobs by
 their position in that list, so a local list must not feed it. The setting's description in the Settings UI says so
 (0.0.6's description wrongly said it "drives the model selector").
 

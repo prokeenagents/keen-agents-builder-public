@@ -39,12 +39,14 @@ Yes. The `error` handle is the Fallback. Use it for **model failover**: route it
 sentence. Wire it on every LLM node of an agent you build, by default (the house standard, `../SKILL.md`). The engine takes
 it when:
 - the provider call fails: a bad or missing API key (E6101), capacity (E4001), a timeout (E7001), another 4xx (E6002),
-  a 5xx or transport error (E7002). The provider's message (e.g. `Anthropic 5xx: …`) becomes the answer and is recorded.
+  a 5xx or transport error (E7002), and the provider's own refusal of the request (Anthropic `stop_reason: refusal`,
+  OpenAI `refusal` — E6002 `Anthropic refused the request (…, category=…)`; the newer models' safety classifiers decline
+  this way). The provider's message (e.g. `Anthropic 5xx: …`) becomes the answer and is recorded.
 - the node fails before the call: an empty `agentName` / `agentId`, no `llm`, an unknown provider or model (E6101), or
   a conversation the provider parser refuses (E6002, e.g. no user message). The error message is the answer.
 
 It does **not** fire for an answer cut at Max Tokens, a bad or unknown `<SYSTEM CALL>`, a tool that sends no reply
-(the agent is called again instead), an empty or refusing answer (normal `next_1`), or a cancel.
+(the agent is called again instead), an empty answer or one whose text declines (normal `next_1`), or a cancel.
 If `error` is unwired, the flow continues on `next_1` with the error text as the answer. If neither is wired, a provider
 failure ends the path, and a failure before the call fails the run with E6101 (a code the client re-sends, so the same
 failure repeats until the project is fixed).
@@ -73,21 +75,22 @@ keen-validate error (the canvas form also accepts one in the Agent ID — see it
 | (no canvas control) | `agentResponse`, `agentResponseProperty` | `true` + a key name | also write a **text** answer to `dictionary.<key>`. The key is one flat top-level name (a dot is not a path). Not written for a tool call or an error answer; a write the dictionary cap refuses is skipped silently. Canvas saves keep it |
 
 **Providers and models.** The engine can call exactly `anthropic`, `openai` and `google`. Any other company is refused by
-keen-validate. A model name not in the engine's registry passes the validator but fails at run time (E6101). Write the
-`model` exactly, with its `modelId` (`name id`). The canvas's model list is the same 24 models (in 0.0.7 it gained `gpt-5.5`
-and `claude-opus-4-7`), so a person who opens the node on the canvas sees its model.
+keen-validate. A model name not in the engine's registry passes the validator but fails at run time (E6101) — e.g. `gemini-2.0-flash-001`,
+which Google retired and the engine removed: its error text becomes the answer, via Fallback / Out. Write the
+`model` exactly, with its `modelId` (`name id`). The canvas's model list is the same 45 models (0.0.7 gained `gpt-5.5` and
+`claude-opus-4-7`; 0.0.8 the nine Claude 5.x / GPT-6 models; 0.0.9 thirteen Google models, and `gemini-2.0-flash-001` left), so a person who opens the node on the canvas sees its model.
 
-The engine sends every number you write in `temperature`, `top_p` and `maxTokens` as it is — it does not check them
-against the model's declared knobs or ranges — so write only the knobs the table lists for the model; the provider may
-refuse a call with a knob its model does not take (that is a provider failure: Fallback). The enum knobs (`effort`,
-`reasoningEffort`, `thinkingLevel`) are different: the engine sends them only when the value is one of the model's own
-options.
+The engine sends `temperature` / `top_p` only on a model whose row lists them; written on any other model they are not
+sent (one WARN in the engine's own service log, not in the agent's Log Record). It sends those numbers and `maxTokens` as
+written — it does not check them against the model's ranges — so keep to the table; the provider may refuse a value it
+does not take (a provider failure: Fallback). The enum knobs (`effort`, `reasoningEffort`, `thinkingLevel`) are sent
+only when the value is one of the model's own options.
 
 | `company` | models | knobs in `llm.parameters` the engine sends |
 |---|---|---|
-| anthropic | `claude-opus-4-7` 2 · `claude-opus-4-6` 4937 · `claude-opus-4-5` 4927 · `claude-opus-4-5-20251101` 4926 · `claude-sonnet-4-6` 4938 · `claude-sonnet-4-5` 4929 · `claude-sonnet-4-5-20250929` 4928 · `claude-haiku-4-5-20251001` 4939 | `temperature` (0–1) or `top_p` (0–1) — write one of them: the engine sends both when both are written; on opus-4-7 neither is sent; `maxTokens` (8192 if absent; cap 64000, 128000 on opus-4-6/4-7); `effort` sent only on opus-4-5* and opus-4-7: a value from the model's options (`"low"`/`"medium"`/`"high"`, plus `"max"` on opus-4-7) or its index in that list; absent = medium; not sent on other models |
-| openai | `gpt-5.5` 1 · `gpt-5.4` 4933 · `gpt-5.4-mini` 4935 · `gpt-5.4-nano` 4936 · `o1` 4923 · `o4-mini` 4925 · `gpt-4.1-2025-04-14` 4919 · `gpt-4o` 4920 · `gpt-4o-mini` 4921 | `temperature`, `top_p` (gpt-5.5 / 5.4-mini / 5.4-nano declare only `temperature` fixed at 1 and no `top_p`; gpt-5.4, o1, o4-mini declare neither); `maxTokens` (absent = not sent; cap 16384 on gpt-4*, 100000 on o*, 128000 on gpt-5*); `reasoningEffort` on gpt-5* (`none`…`xhigh`) and o1 / o4-mini (`low`/`medium`/`high`): a value from the model's options or its index in that list (the canvas saves the index) |
-| google | `gemini-3.1-pro-preview` 4932 · `gemini-3.1-flash-lite-preview` 4940 · `gemini-3-flash-preview` 4931 · `gemini-2.5-pro` 4914 · `gemini-2.5-flash` 4913 · `gemini-flash-latest` 4918 · `gemini-2.0-flash-001` 4912 | `temperature` (0–2), `top_p` (0–1), `maxTokens` (≤ 65536; absent = not sent, the provider's default); Gemini 3: `thinkingLevel` from the model's own options (or its index) — gemini-3-flash `MINIMAL`/`LOW`/`HIGH`, gemini-3.1-pro `LOW`/`MEDIUM`/`HIGH`, gemini-3.1-flash-lite all four; a value outside them is not sent (the model's default runs); Gemini 2.5: numeric `thinkingBudget` (sent only when no `thinkingLevel` is sent) |
+| anthropic | `claude-opus-5-5` 4941 · `claude-fable-5-1` 4942 · `claude-fable-5-2` 4943 · `claude-sonnet-5-5` 4944 · `claude-haiku-5-5` 4945 · `claude-opus-4-7` 2 · `claude-opus-4-6` 4937 · `claude-opus-4-5` 4927 · `claude-opus-4-5-20251101` 4926 · `claude-sonnet-4-6` 4938 · `claude-sonnet-4-5` 4929 · `claude-sonnet-4-5-20250929` 4928 · `claude-haiku-4-5-20251001` 4939 | **Claude 5.x** (opus-5-5, fable-5-1, fable-5-2, sonnet-5-5, haiku-5-5): `maxTokens` (cap 128000; the canvas starts at 32000; absent = 8192, which their always-on thinking can spend before the answer — write it) and `effort` `"low"`/`"medium"`/`"high"`/`"xhigh"`/`"max"` (or its index; absent = the model's default: medium on opus-5-5 / haiku-5-5, high on the others); no `temperature` / `top_p` — these models refuse them, the engine does not send them. **4.x**: `temperature` (0–1) or `top_p` (0–1) — write one of them: the provider refuses both together; opus-4-7 declares neither (not sent); `maxTokens` (8192 if absent; cap 64000, 128000 on opus-4-6/4-7); `effort` on opus-4-5* (`"low"`/`"medium"`/`"high"`), opus-4-6 / opus-4-7 (+ `"max"`) and sonnet-4-6 (`"low"`/`"medium"`/`"high"`): a value from the model's options or its index in that list; absent = not sent (the model's default); sonnet-4-5 / haiku-4-5 take none |
+| openai | `gpt-6.2-astra` 4946 · `gpt-6.2-sol` 4947 · `gpt-6.1-terra` 4948 · `gpt-6-luna` 4949 · `gpt-5.5` 1 · `gpt-5.4` 4933 · `gpt-5.4-mini` 4935 · `gpt-5.4-nano` 4936 · `o1` 4923 · `o4-mini` 4925 · `gpt-4.1-2025-04-14` 4919 · `gpt-4o` 4920 · `gpt-4o-mini` 4921 | `temperature`, `top_p` only on gpt-4* (gpt-5.5 / 5.4-mini / 5.4-nano declare only `temperature` fixed at 1; gpt-5.4, o1, o4-mini and the four gpt-6* declare neither — not sent); `maxTokens` (absent = not sent; cap 16384 on gpt-4*, 100000 on o*, 128000 on gpt-5* / gpt-6*; on every model with `reasoningEffort` it goes out as `max_completion_tokens`, and the thinking spends it); `reasoningEffort` on gpt-6.2-astra / gpt-6.2-sol (`low`…`xhigh` — no `none`), gpt-6.1-terra / gpt-6-luna and gpt-5* (`none`…`xhigh`), o1 / o4-mini (`low`/`medium`/`high`): a value from the model's options or its index in that list (the canvas saves the index); no `max` — Chat Completions refuses it |
+| google | `gemini-4-hydrogen` 4950 · `gemini-4-neon` 4951 · `gemini-4-argon` 4952 · `gemini-pro-latest` 4959 · `gemini-3.8-flash` 4953 · `gemini-3.7-flash` 4954 · `gemini-3.6-flash` 4955 · `gemini-3.5-flash` 4956 · `gemini-3.5-flash-lite` 4957 · `gemini-3.1-flash-lite` 4958 · `gemini-flash-lite-latest` 4960 · `gemma-4-31b-it` 4961 · `gemma-4-26b-a4b-it` 4962 · `gemini-3.1-pro-preview` 4932 · `gemini-3.1-flash-lite-preview` 4940 · `gemini-3-flash-preview` 4931 · `gemini-2.5-pro` 4914 · `gemini-2.5-flash` 4913 · `gemini-flash-latest` 4918 | `temperature` (0–2), `top_p` (0–1), `maxTokens` (≤ 65536, ≤ 32768 on gemini-4-argon and the two Gemma 4; absent = not sent, the provider's default); Gemini 3 / 4 and Gemma 4: `thinkingLevel` from the model's own options (or its index) — gemini-3-flash-preview `MINIMAL`/`LOW`/`HIGH`; gemini-3.1-pro-preview, the three gemini-4-*, gemini-3.8-flash, gemini-3.7-flash and gemini-pro-latest `LOW`/`MEDIUM`/`HIGH` (they refuse MINIMAL); gemini-3.1-flash-lite(-preview), gemini-3.6-flash, gemini-3.5-flash, gemini-3.5-flash-lite and gemini-flash-lite-latest all four; the two gemma-4-* only `MINIMAL`/`HIGH` (thinking off / on); a value outside them is not sent (the model's default runs); Gemini 2.5: numeric `thinkingBudget` (sent only when no `thinkingLevel` is sent) |
 
 The parameter key is `top_p` (snake case), not `topP`. A reasoning model spends `maxTokens` on its thinking too.
 
@@ -176,7 +179,9 @@ Its edges, one per output (`summary` only when you want a chat summary):
    - the `prompts` (each `content` resolved; a placeholder that resolves to a list or an object becomes empty text);
    - the newest chat summary, appended to the system text when a `summary` edge exists;
    - up to 50 earlier turns of this chat for this `agentId`, each turn a user message plus an assistant message. Past
-     tool-call turns are left out. With a `summary` edge, these turns are capped at 50 000 tokens. They are skipped
+     tool-call turns are left out, and with them every tool RESULT of an earlier message: the next message sees the
+     person's messages and the final answers, not what a tool returned (`../../Tools/SKILL.md`, "A tool's answer does
+     not reach the next message"). Within the current message the whole tool loop is kept. With a `summary` edge, these turns are capped at 50 000 tokens. They are skipped
      entirely with Interact with DB off;
    - the user's message, last.
 
@@ -222,9 +227,11 @@ send its result back with `Agent.setRootAgentPrompt` on the calling agent's sess
 | `"agentId": "agent-1"` (a digit), `"ab"` (too short) or `"${agent}"` (a half wrapper) | keen-validate rejects it | a literal kebab-case slug of 3–100 letters, or a whole `${dictionary.…}` / `${session.…}` placeholder |
 | a model not in the table, or `company: "Anthropic AI"` | provider: validator error. Model: run-time E6101 text as the answer, via Fallback / Out | `company` + `model` from the table |
 | an enum knob (`effort` / `reasoningEffort` / `thinkingLevel`) the model does not list — e.g. `"reasoningEffort": "minimal"` on gpt-5.x, or an index past the end | not sent; the provider's default runs; one WARN in the engine's own service log, not in the agent's Log Record (a number is the index into THAT model's options, a string must be one of them in any case) | a value from the model's own options (the canvas saves the index; write the string — clearer) |
-| `effort` on claude-opus-4-6 / claude-sonnet-4-6 | decoded but not sent to the API today (the engine sends `effort` only for opus-4-5 / opus-4-7) | leave it out on those models until the platform sends it |
-| a `thinkingLevel` the model does not list (e.g. `"MEDIUM"` on gemini-3-flash) | not sent; the model's default runs; one WARN in the engine's service log | a level from that model's options |
-| `effort` on haiku | not an option of the model — not sent | leave it out |
+| `temperature` / `top_p` on a Claude 5.x, a gpt-6* or claude-opus-4-7 | not sent (the model does not declare it); one WARN in the engine's service log | leave it out — steer with `effort` / `reasoningEffort` |
+| a low `maxTokens` (or none: 8192) on a Claude 5.x / gpt-6* model | the thinking spends it; the answer arrives cut or empty (flagged as cut, no Fallback) | 32000 or more |
+| `"reasoningEffort": "max"` or `"none"` on gpt-6.2-astra / sol | `max` is no option of any gpt-6* in Chat Completions, `none` not of astra / sol: not sent; the model's default runs | `low` … `xhigh` |
+| a `thinkingLevel` the model does not list (e.g. `"MEDIUM"` on gemini-3-flash-preview, `"MINIMAL"` on a gemini-4-*, `"LOW"` on a gemma-4-*) | not sent; the model's default runs; one WARN in the engine's service log | a level from that model's options |
+| `effort` on claude-haiku-4-5 / claude-sonnet-4-5 | not an option of the model — not sent | leave it out (claude-haiku-5-5 takes it) |
 | `"topP": 0.9` | ignored (the key is `top_p`) | `"top_p": 0.9` |
 | no `modelId`, or a wrong one | the run is fine, but the canvas shows another model and a Save there switches to it | the id from the table |
 | an empty prompt, or `${…}` resolving to empty, on openai | E6002 `Prompt "<id>" has invalid or empty content.` becomes the answer | non-empty text around the placeholder |
