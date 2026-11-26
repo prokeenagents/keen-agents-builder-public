@@ -1,6 +1,6 @@
 # Keen skills — Keen 15.3
 
-The Keen agent builder's skills as one installable skill (`keen-skills`). Built 2026-11-25 from KeenAgentsBuilder.
+The Keen agent builder's skills as one installable skill (`keen-skills`). Built 2026-11-26 from KeenAgentsBuilder.
 
 ## Install (Claude Code)
 

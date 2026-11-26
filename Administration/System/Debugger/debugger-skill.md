@@ -13,7 +13,7 @@ how to attach VS Code. The debuggers let a person stop a real run at a breakpoin
 The debuggers exist on sandbox servers (where agents are built and tested). They are **off by default**. While off,
 every connection is refused.
 
-How a session works: the Keen VS Code extension (Shira Flow Builder **0.0.7**, the console offers it; 0.0.6 or newer can sign in) signs in with the person's own console account
+How a session works: the Keen VS Code extension (Shira Flow Builder **0.0.9**, the console offers it; 0.0.6 or newer can sign in) signs in with the person's own console account
 from `.vscode/keen.json`, receives a single-use debug pass valid for 5 minutes, and attaches. The pass debugs ONE
 space (the `space` in `keen.json`): only runs of that space that reach a breakpoint stop; everything else runs at
 full speed. One VS Code window per debugger at a time — a second is refused (`Debugger in use`).
@@ -46,7 +46,7 @@ must be inspected step by step. For anything on a live, non-sandbox run use the 
 ## MFA
 
 - **Attaching** needs two-step sign-in on the person's own account, the owner included — although `dg1` is a read
-  right. Without it the platform refuses the ticket (403 `MFA required!`), and Shira Flow Builder 0.0.7 shows
+  right. Without it the platform refuses the ticket (403 `MFA required!`), and Shira Flow Builder 0.0.7 or newer shows
   *The debugger needs two-step sign-in on your account — set it up in the console (My Account › Security).* (0.0.6
   showed the no-permission line instead — on 0.0.6, check the two-step sign-in of a person who has the right). With MFA
   on, the extension asks the 6-digit code on every attach and every reconnect; a wrong code is asked again, up to 4 per
@@ -104,7 +104,7 @@ After off / kill a block shows **Sessions closed**, **Runs resumed** and **Insta
 not answer within 2 seconds still picks the change up shortly. The card shows **Last changed by <name> · <time>**.
 Every change is written to the audit log (switch, attach, detach, refusals).
 
-Refusals at attach time, in the platform's words → what Shira Flow Builder 0.0.7 shows (it maps each by the
+Refusals at attach time, in the platform's words → what Shira Flow Builder 0.0.7 or newer shows (it maps each by the
 platform's words; any other refusal is shown with the platform's words verbatim):
 
 | The platform | The extension |

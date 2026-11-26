@@ -40,7 +40,7 @@ What goes in:
 | `<Name>.flow` files | yes, one or more | the flows; format in `project-flow.md` |
 | subfolders | **no** | the folder is a single level |
 | any other file (`.json`, `.js`, `.md`, `Orders.flow.json`, a backup) | **no** | only `.flow` files |
-| dot-files (`.DS_Store`) | avoid | keen-deploy and Shira 0.0.7 never upload them, but keen-validate reports them as stray files |
+| dot-files (`.DS_Store`) | avoid | keen-deploy and Shira 0.0.7 or newer never upload them, but keen-validate reports them as stray files |
 
 One file may hold **several Start nodes**: each is its own entry, `<FileName>-<StartLabel>` (`Orders-Start`,
 `Orders-Refund`). The entry names of the whole project are listed at the end of every keen-validate report

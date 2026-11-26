@@ -1,6 +1,6 @@
 # Shira's checks in the Problems panel
 
-> **Keen 15.3 · Shira Flow Builder 0.0.7.**
+> **Keen 15.3 · Shira Flow Builder 0.0.9.**
 
 ## What it is
 

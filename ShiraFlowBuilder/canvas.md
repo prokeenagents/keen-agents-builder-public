@@ -1,6 +1,6 @@
 # The canvas — the visual `.flow` editor
 
-> **Keen 15.3 · Shira Flow Builder 0.0.7.**
+> **Keen 15.3 · Shira Flow Builder 0.0.9.**
 
 What a person sees and does on the canvas, and exactly what the canvas reads from and writes to a `.flow` file.
 Read it before you write or rewrite a `.flow` that a person also opens on the canvas. What each node *does* at run

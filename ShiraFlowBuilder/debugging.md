@@ -1,6 +1,6 @@
 # Debugging with Shira: the Flow Debugger and the Script Debugger
 
-> **Keen 15.3 · Shira Flow Builder 0.0.7.**
+> **Keen 15.3 · Shira Flow Builder 0.0.9.**
 
 The console side (the switch, the **Debugger** permission, Kill and resume, the 15-minute and 1-hour limits) is in
 `../Administration/System/Debugger/debugger-skill.md`; two-step sign-in in
@@ -31,7 +31,7 @@ Both debug the code **as deployed** in the space, never the files on disk, and b
 5. **The project deployed** (`upload.md`), and for the Script Debugger the local scripts equal to the deployed ones —
    breakpoints bind by path (`src/…` ↔ the deployed project) and by line.
 6. **A run to stop:** a chat or a test run in that space that reaches the marked node / line.
-7. **Shira 0.0.7** (0.0.6 also signs in, but shows `MFA required!` as a missing permission and ends on a wrong code;
+7. **Shira 0.0.7 or newer** — the console offers 0.0.9 (0.0.6 also signs in, but shows `MFA required!` as a missing permission and ends on a wrong code;
    older versions cannot answer the two-step code).
 
 ## What the person does — Flow Debugger

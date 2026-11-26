@@ -1,6 +1,6 @@
 # Creating and connecting a project in Shira
 
-> **Keen 15.3 · Shira Flow Builder 0.0.7.**
+> **Keen 15.3 · Shira Flow Builder 0.0.9.**
 
 The full project layout (what every file is for, the house standard for `services/`) is in
 `../ProjectStructure/SKILL.md`. This page is only what the **extension** creates, detects and reads.

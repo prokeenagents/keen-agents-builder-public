@@ -25,7 +25,7 @@ The file is a JSON object of VS Code settings, and every key is optional. The ke
 | `files.eol` | No (house) | `"\n"` — LF line endings, the same as Prettier's `endOfLine` |
 | `editor.defaultFormatter` | No (house) | `"esbenp.prettier-vscode"` — Prettier formats `.js` and `.json` using `.prettierrc` |
 | `editor.formatOnSave` | No (house) | `true` — every save is formatted the same way |
-| `flowBuilder.aiModels` | No | Optional: a list of models that Shira only **counts** on the panel's **Models** chip — a JSON array as a string (a `models.json` paste), a comma-separated string of model names, or a real array. It never reaches the canvas: the LLM and Summarizer menus are the platform's own model list (24 models). It is usually set once in the user settings, if at all. |
+| `flowBuilder.aiModels` | No | Optional: a list of models that Shira only **counts** on the panel's **Models** chip — a JSON array as a string (a `models.json` paste), a comma-separated string of model names, or a real array. It never reaches the canvas: the LLM and Summarizer menus are the platform's own model list (45 models since Shira 0.0.9). It is usually set once in the user settings, if at all. |
 
 `flowBuilder.theme` (`dark` / `light`) also exists, but Shira's **Toggle Theme** button writes it to the user settings,
 not to this file.
